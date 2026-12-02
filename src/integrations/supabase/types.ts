@@ -25,6 +25,7 @@ export type Database = {
           metadata: Json | null
           service_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           actor_id?: string | null
@@ -89,6 +90,7 @@ export type Database = {
           unit_price: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           article: string
           budget_id: string
@@ -150,6 +152,7 @@ export type Database = {
           updated_at: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           appliance_id?: string | null
           appliance_type?: string | null
@@ -277,6 +280,7 @@ export type Database = {
           updated_at: string
           warranty_until: string | null
         }
+        ComputedFields: never
         Insert: {
           appliance_type?: string | null
           brand?: string | null
@@ -332,6 +336,7 @@ export type Database = {
           postal_code: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -373,6 +378,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -430,6 +436,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -467,6 +474,7 @@ export type Database = {
           service_id: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -529,6 +537,7 @@ export type Database = {
           service_id: string
           supplier: string | null
         }
+        ComputedFields: never
         Insert: {
           arrived?: boolean | null
           cost?: number | null
@@ -601,6 +610,7 @@ export type Database = {
           validated_at: string | null
           validated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -661,6 +671,7 @@ export type Database = {
           uploaded_at: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           file_url: string
@@ -712,6 +723,7 @@ export type Database = {
           signed_at: string
           signer_name: string | null
         }
+        ComputedFields: never
         Insert: {
           file_url: string
           id?: string
@@ -763,6 +775,7 @@ export type Database = {
           status: string
           to_technician_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           from_technician_id: string
@@ -891,6 +904,7 @@ export type Database = {
           warranty_process_number: string | null
           work_performed: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_paid?: number | null
           appliance_id?: string | null
@@ -1052,6 +1066,7 @@ export type Database = {
           last_paid_billing_cycle: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           last_paid_billing_cycle?: string | null
@@ -1073,6 +1088,7 @@ export type Database = {
           profile_id: string
           specialization: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           color?: string | null
@@ -1106,6 +1122,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1159,6 +1176,7 @@ export type Database = {
           warranty_process_number: string | null
           work_performed: string | null
         }
+        ComputedFields: never
         Insert: {
           appliance_type?: string | null
           brand?: string | null
@@ -1288,6 +1306,7 @@ export type Database = {
           tech_name: string | null
           technician_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "services_technician_id_fkey"
@@ -1311,13 +1330,25 @@ export type Database = {
         Args: { _service_id: string; _user_id: string }
         Returns: boolean
       }
-      count_services_in_debt: { Args: never; Returns: number }
-      get_budget_opportunities: { Args: never; Returns: Json }
-      get_business_health_metrics: { Args: never; Returns: Json }
-      get_client_recurrence: { Args: never; Returns: Json }
-      get_operational_metrics: { Args: never; Returns: Json }
-      get_revenue_trend: { Args: never; Returns: Json }
-      get_team_performance: { Args: never; Returns: Json }
+      count_services_in_debt: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      get_budget_opportunities: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_business_health_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_client_recurrence: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_operational_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_revenue_trend: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_team_performance: { Args: Record<PropertyKey, never>; Returns: Json }
       get_technician_profile_id: { Args: { _user_id: string }; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
@@ -1338,7 +1369,7 @@ export type Database = {
         Args: { _detected_fault?: string; _service_id: string }
         Returns: undefined
       }
-      show_limit: { Args: never; Returns: number }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       start_workshop_service: {
         Args: { _service_id: string }
