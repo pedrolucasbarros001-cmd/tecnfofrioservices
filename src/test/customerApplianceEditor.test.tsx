@@ -82,7 +82,7 @@ describe('Edição de aparelhos por cliente', () => {
     const { client } = setup();
     await editFirstAppliance();
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Adicionar', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar' }));
     expect(screen.getByPlaceholderText('Daikin, Mitsubishi…')).toHaveValue('');
     expect(screen.getByPlaceholderText('FTXM35R…')).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Adicionar aparelho' })).toBeDisabled();
