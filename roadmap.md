@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Corrigir os 18 avisos selecionados: nova análise confirma resolução; testes de permissões e propriedade executados na base de dados; teste visual de anexos bloqueado pela autenticação externa.
+
 - [x] Corrigir criação de orçamento para seguro: IVA escolhido preservado, orçamento abre após guardar na Geral e assistência concluída mantém-se; testes passam, verificação com sessão real bloqueada pela autenticação externa
 
 - [x] Corrigir Dashboard e Performance: cartões/filtros preservados, gestão sem contagens repetidas; testes passam; validação autenticada continua bloqueada
