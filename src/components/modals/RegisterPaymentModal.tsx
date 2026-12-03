@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { toLocalDateString } from '@/utils/dateUtils';
@@ -37,6 +37,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { invalidateServiceQueries } from '@/lib/queryInvalidation';
 import { toast } from 'sonner';
 import { humanizeError } from '@/utils/errorMessages';
+import { confirmedPaymentTotal } from '@/utils/paymentBalance';
+import type { ServicePayment } from '@/hooks/useServiceFinancialData';
 import type { Service, PaymentMethod, ServiceStatus } from '@/types/database';
 
 interface RegisterPaymentModalProps {
@@ -68,13 +70,15 @@ export function RegisterPaymentModal({ service, open, onOpenChange }: RegisterPa
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const paymentBusy = useRef(false);
+  const [isValidating, setIsValidating] = useState(false);
 
   const updateService = useUpdateService();
   const queryClient = useQueryClient();
   const { user, profile } = useAuth();
 
   // Fetch service history data
-  const { groupedParts, historySubtotal, payments, pendingPayments, totalPaid, nameMap } = useServiceFinancialData(service?.id, open);
+  const { groupedParts, historySubtotal, payments, pendingPayments, totalPaid, nameMap, refreshPayments, isRefreshingPayments } = useServiceFinancialData(service?.id, open);
 
   const finalPrice = service?.final_price || 0;
   const remainingBalance = finalPrice > 0 ? finalPrice - totalPaid : 0;
@@ -93,7 +97,7 @@ export function RegisterPaymentModal({ service, open, onOpenChange }: RegisterPa
   const newBalance = finalPrice > 0 ? Math.max(0, remainingBalance - paymentValue) : 0;
 
   const handleSubmit = async () => {
-    if (!service || paymentValue <= 0) return;
+    if (!service || paymentValue <= 0 || paymentBusy.current) return;
 
     // Block creation when there is a pending technician-reported payment with similar amount/method
     const matchingPending = (pendingPayments || []).find(
@@ -108,8 +112,18 @@ export function RegisterPaymentModal({ service, open, onOpenChange }: RegisterPa
       return;
     }
 
+    paymentBusy.current = true;
     setIsSubmitting(true);
     try {
+      // Never register the stale suggested amount left over from before validation.
+      const fresh = await refreshPayments();
+      if (fresh.error) throw fresh.error;
+      const freshTotal = confirmedPaymentTotal(fresh.data || []);
+      if (freshTotal !== totalPaid) {
+        setAmount(finalPrice > freshTotal ? (finalPrice - freshTotal).toFixed(2) : '');
+        toast.warning('O saldo foi atualizado. Confirme o valor antes de registar outro pagamento.');
+        return;
+      }
       // Check for duplicate payment (same value+method on this service in the last 10 minutes,
       // independent of who registered it — covers technician+secretary double entry)
       const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
@@ -142,8 +156,7 @@ export function RegisterPaymentModal({ service, open, onOpenChange }: RegisterPa
       if (paymentError) throw paymentError;
 
       // Update service amount_paid
-      const newAmountPaid = totalPaid + paymentValue;
-      const isPaidInFull = newAmountPaid >= (finalPrice - 0.01);
+      const newAmountPaid = freshTotal + paymentValue;
 
       // The payment step should *not* automatically advance the
       // operational status.  Closing out a debt is a financial change
@@ -182,13 +195,16 @@ export function RegisterPaymentModal({ service, open, onOpenChange }: RegisterPa
       const detail = error?.message || error?.error_description || error?.hint || error?.details;
       toast.error(detail ? `Erro ao registar pagamento: ${detail}` : humanizeError(error));
     } finally {
+      paymentBusy.current = false;
       setIsSubmitting(false);
     }
   };
 
-  const handleValidatePayment = async (payment: any) => {
-    if (!service || !user) return;
-
+  const handleValidatePayment = async (payment: ServicePayment) => {
+    if (!service || !user || paymentBusy.current) return;
+    paymentBusy.current = true;
+    setIsValidating(true);
+    setAmount('');
     try {
       // 1. Update the payment record
       const { error: paymentError } = await supabase
@@ -198,12 +214,17 @@ export function RegisterPaymentModal({ service, open, onOpenChange }: RegisterPa
           validated_by: user.id,
           is_pending_validation: false,
         })
-        .eq('id', payment.id);
+        .eq('id', payment.id)
+        .eq('service_id', service.id)
+        .eq('is_pending_validation', true)
+        .is('validated_at', null);
 
       if (paymentError) throw paymentError;
 
       // 2. Update service amount_paid
-      const newAmountPaid = totalPaid + payment.amount;
+      const fresh = await refreshPayments();
+      if (fresh.error) throw fresh.error;
+      const newAmountPaid = confirmedPaymentTotal(fresh.data || []);
       await updateService.mutateAsync({
         id: service.id,
         amount_paid: newAmountPaid,
@@ -212,9 +233,13 @@ export function RegisterPaymentModal({ service, open, onOpenChange }: RegisterPa
 
       toast.success(`Pagamento de €${payment.amount.toFixed(2)} validado e registado no saldo.`);
       invalidateServiceQueries(queryClient, service.id);
+      setAmount(finalPrice > newAmountPaid ? (finalPrice - newAmountPaid).toFixed(2) : '');
     } catch (error) {
       console.error('Error validating payment:', error);
       toast.error(humanizeError(error));
+    } finally {
+      paymentBusy.current = false;
+      setIsValidating(false);
     }
   };
 
@@ -300,6 +325,7 @@ export function RegisterPaymentModal({ service, open, onOpenChange }: RegisterPa
                           variant="outline"
                           className="h-7 px-2 bg-green-600 hover:bg-green-700 text-white border-none text-xs"
                           onClick={() => handleValidatePayment(p)}
+                          disabled={isValidating || isSubmitting || isRefreshingPayments}
                         >
                           Validar
                         </Button>
@@ -447,7 +473,7 @@ export function RegisterPaymentModal({ service, open, onOpenChange }: RegisterPa
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={isSubmitting || paymentValue <= 0}
+            disabled={isSubmitting || isValidating || isRefreshingPayments || paymentValue <= 0}
             className="bg-green-600 hover:bg-green-700"
           >
             {isSubmitting ? 'A confirmar...' : 'Confirmar Pagamento'}

@@ -126,9 +126,10 @@ async function fetchFullServiceById(serviceId: string) {
 export function useFullServiceData(serviceId: string | undefined, enabled: boolean = true) {
   return useQuery({
     queryKey: ['service-full', serviceId],
-    queryFn: () => fetchFullServiceById(serviceId!),
+    queryFn: () => serviceId ? fetchFullServiceById(serviceId) : Promise.resolve(null),
     enabled: !!serviceId && enabled,
-    staleTime: 1000 * 30,
+    // Reopening a ficha must include evidence uploaded by another colleague.
+    staleTime: 0,
   });
 }
 

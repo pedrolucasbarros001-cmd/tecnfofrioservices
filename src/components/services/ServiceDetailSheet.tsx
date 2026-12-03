@@ -87,6 +87,7 @@ import {
 import { humanizeError } from '@/utils/errorMessages';
 import { formatShiftLabel, parseLocalDate } from '@/utils/dateUtils';
 import { useSignedUrl, openStorageFile } from "@/utils/storageUrl";
+import { confirmedPaymentTotal } from '@/utils/paymentBalance';
 
 // Helper: safe date formatting to prevent crashes on "Invalid Date"
 // For pure-date fields (scheduled_date, delivery_date, estimated_arrival)
@@ -276,7 +277,7 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
         .update({ last_payment_reminder_sent_at: new Date().toISOString() } as any)
         .eq('id', service.id);
       
-      const debtAmount = (safeNumber(service?.final_price) - safeNumber((fullData?.payments || []).reduce((sum: number, p: any) => sum + (Number(p?.amount) || 0), 0))).toFixed(2);
+      const debtAmount = (safeNumber(service?.final_price) - confirmedPaymentTotal(fullData?.payments || [])).toFixed(2);
       
       await logActivity({
         serviceId: service.id,
@@ -362,7 +363,7 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
   const activityLogs = activityLogsData || [];
 
   // Resolve registered_by names for service parts
-  const partRegisteredByIds = [...new Set(serviceParts.map((p: any) => p?.registered_by).filter(Boolean))];
+  const partRegisteredByIds = [...new Set<string>(serviceParts.flatMap(p => typeof p.registered_by === 'string' ? [p.registered_by] : []))];
   const { data: partAuthorProfiles } = useQuery({
     queryKey: ['part-authors', service?.id, partRegisteredByIds.join(',')],
     queryFn: async () => {
@@ -398,7 +399,7 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
     .filter((p: any) => !p.is_requested)
     .reduce((sum: number, p: any) => sum + (((p.cost || 0) * (p.quantity || 1)) * ((p.iva_rate || 0) / 100)), 0);
 
-  const totalPaidAmount = (servicePayments || []).reduce((sum: number, p: any) => sum + (Number(p?.amount) || 0), 0);
+  const totalPaidAmount = confirmedPaymentTotal(servicePayments);
 
   const handleDeletePart = async (partId: string) => {
     try {
@@ -1193,6 +1194,7 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
                             <CreditCard className="h-4 w-4 text-teal-600" />
                             <div>
                               <p className="font-medium">{(Number(payment.amount) || 0).toFixed(2)} €</p>
+                              {payment.is_pending_validation && !payment.validated_at && <Badge variant="outline">Aguarda validação</Badge>}
                               <p className="text-xs text-muted-foreground">
                                 {safeFormat(payment.payment_date, "dd/MM/yyyy", { locale: pt })}
                                 {payment.payment_method && ` • ${payment.payment_method.toUpperCase()}`}
@@ -1221,7 +1223,7 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
                     <div className="flex justify-between pt-2 border-t font-medium text-sm">
                       <span>Total Pago:</span>
                       <span className="font-medium text-primary">
-                        {((servicePayments || []).reduce((sum, p) => sum + safeNumber(p?.amount), 0)).toFixed(2)} €
+                        {totalPaidAmount.toFixed(2)} €
                       </span>
                     </div>
                   </div>
@@ -1624,11 +1626,11 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
                   // Recalculate amount_paid from remaining payments
                   const { data: remaining, error: sumError } = await supabase
                     .from('service_payments')
-                    .select('amount')
+                    .select('amount, is_pending_validation, validated_at')
                     .eq('service_id', service.id);
                   if (sumError) throw sumError;
 
-                  const newTotal = (remaining || []).reduce((s, p) => s + (Number(p?.amount) || 0), 0);
+                  const newTotal = confirmedPaymentTotal(remaining || []);
                   await updateService.mutateAsync({
                     id: service.id,
                     amount_paid: newTotal,
@@ -1637,8 +1639,7 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
 
                   invalidateServiceQueries(queryClient, service.id);
                   setPaymentToDelete(null);
-                  const newTotalPaid = (service?.amount_paid || 0) - (paymentToDelete?.amount || 0);
-                  toast.success(`Pagamento de ${safeNumber(paymentToDelete?.amount).toFixed(2)} € eliminado. Novo total pago: ${safeNumber(newTotalPaid).toFixed(2)} €`);
+                  toast.success(`Pagamento de ${safeNumber(paymentToDelete?.amount).toFixed(2)} € eliminado. Novo total pago: ${newTotal.toFixed(2)} €`);
                 } catch (error) {
                   console.error('Error deleting payment:', error);
                   toast.error(humanizeError(error));

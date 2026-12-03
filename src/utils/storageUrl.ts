@@ -81,6 +81,8 @@ export function useSignedUrl(value: string | null | undefined, fallbackBucket?: 
 
   useEffect(() => {
     let active = true;
+    // Never keep the previous service's image while resolving the next one.
+    setUrl('');
 
     if (!value) {
       setUrl('');
@@ -92,12 +94,21 @@ export function useSignedUrl(value: string | null | undefined, fallbackBucket?: 
       return;
     }
 
-    getSignedFileUrl(value, fallbackBucket).then((signed) => {
+    const resolve = () => getSignedFileUrl(value, fallbackBucket).then((signed) => {
       if (active) setUrl(signed);
     });
+    void resolve();
+    // Retry transient signing failures and renew expired links when returning to the app.
+    const onVisible = () => { if (document.visibilityState === 'visible') void resolve(); };
+    window.addEventListener('online', resolve);
+    document.addEventListener('visibilitychange', onVisible);
+    const renewal = window.setInterval(resolve, 50 * 60 * 1000);
 
     return () => {
       active = false;
+      window.removeEventListener('online', resolve);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(renewal);
     };
   }, [value, fallbackBucket]);
 

@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Corrigir duplicação ao validar pagamentos e impedir registos com saldo desatualizado.
+- [ ] Cruzar registos do técnico e corrigir o pagamento duplicado confirmado no TF-01472.
+- [ ] Corrigir visualização das fotografias carregadas, incluindo TF-00606; preservar acesso privado.
+- [ ] Executar regressões; verificação com sessão real depende de autenticação externa.
+
 - [x] Corrigir os 18 avisos selecionados: nova análise confirma resolução; testes de permissões e propriedade executados na base de dados; teste visual de anexos bloqueado pela autenticação externa.
 
 - [x] Corrigir criação de orçamento para seguro: IVA escolhido preservado, orçamento abre após guardar na Geral e assistência concluída mantém-se; testes passam, verificação com sessão real bloqueada pela autenticação externa

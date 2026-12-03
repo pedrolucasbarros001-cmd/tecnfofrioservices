@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { confirmedPaymentTotal } from '@/utils/paymentBalance';
 
 export interface ServicePart {
   id: string;
@@ -106,7 +107,7 @@ export function useServiceFinancialData(serviceId: string | undefined, enabled: 
     for (const part of partsQuery.data) {
       const key = `${part.registered_location || 'oficina'}_${part.registered_by || 'unknown'}`;
       if (!groups.has(key)) groups.set(key, []);
-      groups.get(key)!.push(part);
+      groups.get(key)?.push(part);
     }
     for (const [, parts] of groups) {
       const first = parts[0];
@@ -125,7 +126,7 @@ export function useServiceFinancialData(serviceId: string | undefined, enabled: 
 
   // Calculate totals (pending payments do NOT count toward the balance yet)
   const historySubtotal = groupedParts.reduce((sum, g) => sum + g.subtotal, 0);
-  const totalPaid = validatedPayments.reduce((sum, p) => sum + p.amount, 0);
+  const totalPaid = confirmedPaymentTotal(allPayments);
 
   return {
     parts: partsQuery.data || [],
@@ -135,6 +136,8 @@ export function useServiceFinancialData(serviceId: string | undefined, enabled: 
     nameMap,
     historySubtotal,
     totalPaid,
+    refreshPayments: paymentsQuery.refetch,
+    isRefreshingPayments: paymentsQuery.isFetching,
     isLoading: partsQuery.isLoading || paymentsQuery.isLoading || profilesQuery.isLoading,
   };
 }

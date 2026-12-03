@@ -8,3 +8,5 @@
 - Derive budget source lines through the tested pricing mapper, preferring administrative pricing and nullish tax fallbacks so explicit zero rates survive service-to-budget creation.
 - Reset appliance editor drafts when the global customer sheet closes or changes customer; reject stale edit targets so one customer's draft cannot affect another.
 - Bind attachment uploads to the caller and shared reads to service evidence; align photo deletion with record permissions so storage cannot bypass staff authorization.
+- Refresh payment history before registration and after conditional validation; derive balances from confirmed records, not stale modal totals, to avoid charging a reported payment twice.
+- Refetch full service evidence on opening and invalidate specialized evidence/history keys after mutations so colleagues see newly uploaded photos and validated payments.

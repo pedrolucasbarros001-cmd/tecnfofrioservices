@@ -221,6 +221,9 @@ export interface ServicePayment {
   payment_date: string;
   description: string | null;
   received_by: string | null;
+  is_pending_validation?: boolean;
+  validated_at?: string | null;
+  validated_by?: string | null;
   created_at: string;
 }
 
