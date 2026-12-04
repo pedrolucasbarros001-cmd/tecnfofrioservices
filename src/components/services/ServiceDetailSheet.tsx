@@ -86,7 +86,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { humanizeError } from '@/utils/errorMessages';
 import { formatShiftLabel, parseLocalDate } from '@/utils/dateUtils';
-import { useSignedUrl, openStorageFile } from "@/utils/storageUrl";
+import { openStorageFile } from "@/utils/storageUrl";
+import { SignedImage } from '@/components/shared/SignedImage';
 import { confirmedPaymentTotal } from '@/utils/paymentBalance';
 
 // Helper: safe date formatting to prevent crashes on "Invalid Date"
@@ -147,21 +148,7 @@ const getPhotoTypeLabel = (type: string | null): string => {
 
 // LazyImage: shows skeleton until image loads, then fades in
 function LazyImage({ src, alt, className, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) {
-  const [loaded, setLoaded] = React.useState(false);
-  const resolvedSrc = useSignedUrl(typeof src === 'string' ? src : undefined);
-  return (
-    <div className="relative">
-      {(!loaded || !resolvedSrc) && <Skeleton className={cn("absolute inset-0", className)} />}
-      <img
-        src={resolvedSrc}
-        alt={alt}
-        className={cn(className, "transition-opacity duration-300", loaded ? "opacity-100" : "opacity-0")}
-        loading="lazy"
-        onLoad={() => setLoaded(true)}
-        {...props}
-      />
-    </div>
-  );
+  return <SignedImage src={typeof src === 'string' ? src : undefined} alt={alt} className={className} loading="lazy" {...props} />;
 }
 
 interface ServiceDetailSheetProps {

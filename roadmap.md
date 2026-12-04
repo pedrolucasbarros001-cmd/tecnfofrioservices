@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Fotografias: cinco ficheiros do TF-00606 confirmados; carregamento recupera após sessão/restabelecimento da ligação, caminhos privados suportados e botão para repetir em caso de falha; 11 testes passam, acesso autenticado continua não verificado.
+
 - [x] Corrigir duplicação ao validar pagamentos e impedir registos com saldo desatualizado; regressões do modal passam.
 - [x] Cruzar registos do técnico e corrigir o pagamento duplicado confirmado no TF-01472; original de 125 € preservado e duplicado arquivado no histórico.
 - [x] Atualizar fotografias ao abrir fichas, invalidar consultas especializadas e renovar links privados; cinco ficheiros do TF-00606 confirmados existentes.

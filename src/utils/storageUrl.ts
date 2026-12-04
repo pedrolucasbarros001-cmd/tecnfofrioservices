@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 const SIGNED_URL_TTL = 60 * 60; // 1 hora
@@ -76,41 +76,65 @@ export async function openStorageFile(
 /**
  * Hook para obter o URL assinado de um ficheiro privado.
  */
-export function useSignedUrl(value: string | null | undefined, fallbackBucket?: string): string {
-  const [url, setUrl] = useState<string>(() => (value && value.startsWith('data:') ? value : ''));
-
+export function useStorageImage(value: string | null | undefined, fallbackBucket?: string) {
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState({ value, url: '', status: 'loading' as 'loading' | 'ready' | 'error' });
+  const retry = useCallback(() => setAttempt(previous => previous + 1), []);
   useEffect(() => {
     let active = true;
-    // Never keep the previous service's image while resolving the next one.
-    setUrl('');
-
-    if (!value) {
-      setUrl('');
+    let request = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    setResult({ value, url: '', status: 'loading' });
+    if (value && !parseStorageRef(value, fallbackBucket)) {
+      setResult({ value, url: value, status: 'ready' });
       return;
     }
-
-    if (value.startsWith('data:')) {
-      setUrl(value);
-      return;
-    }
-
-    const resolve = () => getSignedFileUrl(value, fallbackBucket).then((signed) => {
-      if (active) setUrl(signed);
-    });
+    const resolve = async (retries = 0) => {
+      const current = ++request;
+      clearTimeout(retryTimer);
+      if (active) setResult({ value, url: '', status: 'loading' });
+      let signed = '';
+      try { signed = await getSignedFileUrl(value, fallbackBucket); } catch { /* surfaced below */ }
+      if (!active || current !== request) return;
+      if (signed) {
+        setResult({ value, url: signed, status: 'ready' });
+      } else if (value && retries < 2) {
+        retryTimer = setTimeout(() => { void resolve(retries + 1); }, 1000 * (retries + 1));
+      } else {
+        setResult({ value, url: '', status: 'error' });
+      }
+    };
     void resolve();
-    // Retry transient signing failures and renew expired links when returning to the app.
+    // The ficha can mount before auth restoration; resolve again when the session is ready.
+    const authListener = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(() => { if (active) void resolve(); }, 0);
+      }
+      if (event === 'SIGNED_OUT') {
+        request++;
+        clearTimeout(retryTimer);
+        setResult({ value, url: '', status: 'error' });
+      }
+    });
     const onVisible = () => { if (document.visibilityState === 'visible') void resolve(); };
-    window.addEventListener('online', resolve);
+    const onOnline = () => { void resolve(); };
+    window.addEventListener('online', onOnline);
     document.addEventListener('visibilitychange', onVisible);
-    const renewal = window.setInterval(resolve, 50 * 60 * 1000);
-
+    const renewal = window.setInterval(onOnline, 50 * 60 * 1000);
     return () => {
       active = false;
-      window.removeEventListener('online', resolve);
+      clearTimeout(retryTimer);
+      authListener.data.subscription.unsubscribe();
+      window.removeEventListener('online', onOnline);
       document.removeEventListener('visibilitychange', onVisible);
       window.clearInterval(renewal);
     };
-  }, [value, fallbackBucket]);
+  }, [value, fallbackBucket, attempt]);
+  const current = result.value === value ? result : { url: '', status: 'loading' as const };
+  return { url: current.url, status: current.status, retry };
+}
 
-  return url;
+export function useSignedUrl(value: string | null | undefined, fallbackBucket?: string): string {
+  return useStorageImage(value, fallbackBucket).url;
 }
