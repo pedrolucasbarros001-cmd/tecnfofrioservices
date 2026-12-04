@@ -18,6 +18,7 @@ import tecnofrioLogoFull from '@/assets/tecnofrio-logo-full.png';
 import tecnofrioLogoIcon from '@/assets/tecnofrio-logo-icon.png';
 import { generatePDF } from '@/utils/pdfUtils';
 import { SignedImage } from "@/components/shared/SignedImage";
+import { confirmedPaymentTotal } from '@/utils/paymentBalance';
 
 interface ServicePrintModalProps {
   service: Service | null;
@@ -136,7 +137,7 @@ export function ServicePrintModal({ service, open, onOpenChange }: ServicePrintM
 
   const usedParts = parts.filter(p => !p.is_requested);
   const totalPartsCost = usedParts.reduce((sum, p) => sum + (p.cost || 0) * (p.quantity || 1), 0);
-  const totalPayments = payments.reduce((sum, p) => sum + p.amount, 0);
+  const totalPayments = confirmedPaymentTotal(payments);
 
   // Parse pricing articles
   let pricingArticles: any[] = [];

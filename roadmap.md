@@ -1,9 +1,9 @@
 # Roadmap
 
-- [ ] Corrigir duplicação ao validar pagamentos e impedir registos com saldo desatualizado.
-- [ ] Cruzar registos do técnico e corrigir o pagamento duplicado confirmado no TF-01472.
-- [ ] Corrigir visualização das fotografias carregadas, incluindo TF-00606; preservar acesso privado.
-- [ ] Executar regressões; verificação com sessão real depende de autenticação externa.
+- [x] Corrigir duplicação ao validar pagamentos e impedir registos com saldo desatualizado; regressões do modal passam.
+- [x] Cruzar registos do técnico e corrigir o pagamento duplicado confirmado no TF-01472; original de 125 € preservado e duplicado arquivado no histórico.
+- [x] Atualizar fotografias ao abrir fichas, invalidar consultas especializadas e renovar links privados; cinco ficheiros do TF-00606 confirmados existentes.
+- [ ] Confirmar fotografias e pagamentos na sessão real — bloqueado: o Supabase externo não disponibiliza sessão de teste; testes automáticos passam, visualização autenticada não verificada.
 
 - [x] Corrigir os 18 avisos selecionados: nova análise confirma resolução; testes de permissões e propriedade executados na base de dados; teste visual de anexos bloqueado pela autenticação externa.
 

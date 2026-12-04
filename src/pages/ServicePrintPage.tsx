@@ -17,6 +17,7 @@ import { COMPANY_INFO } from '@/utils/companyInfo';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePrintSessionBridge } from '@/hooks/usePrintSessionBridge';
 import { SignedImage } from "@/components/shared/SignedImage";
+import { confirmedPaymentTotal } from '@/utils/paymentBalance';
 
 // Helper: descrição amigável para tipos de assinatura
 const getSignatureDescription = (type: string | null): string => {
@@ -225,7 +226,7 @@ export default function ServicePrintPage() {
   const requestedParts = parts.filter(p => p.is_requested);
   const totalPartsCost = usedParts.reduce((sum, p) => sum + (p.cost || 0) * (p.quantity || 1), 0);
   const totalPartsIVA = usedParts.reduce((sum, p) => sum + ((p.cost || 0) * (p.quantity || 1) * ((p.iva_rate || 0) / 100)), 0);
-  const totalPayments = payments.reduce((sum, p) => sum + p.amount, 0);
+  const totalPayments = confirmedPaymentTotal(payments);
 
   // Use values from service_parts if available, otherwise fallback to pricing_description
   const displaySubtotal = usedParts.length > 0 ? totalPartsCost : pricingDetails.subtotal;

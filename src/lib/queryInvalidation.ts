@@ -38,6 +38,7 @@ export function invalidateServiceQueries(
     queryClient.invalidateQueries({ queryKey: ['service-signatures', serviceId] });
     queryClient.invalidateQueries({ queryKey: ['service-payments', serviceId] });
     queryClient.invalidateQueries({ queryKey: ['service-payments-history', serviceId] });
+    queryClient.invalidateQueries({ queryKey: ['service-payments-print', serviceId] });
     queryClient.invalidateQueries({ queryKey: ['service-parts-history', serviceId] });
     queryClient.invalidateQueries({ queryKey: ['activity-logs', serviceId] });
     queryClient.invalidateQueries({ queryKey: ['service-financial', serviceId] });
