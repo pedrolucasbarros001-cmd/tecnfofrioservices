@@ -43,7 +43,7 @@ describe('Validação no modal real de pagamentos', () => {
       service={{ id: 's1', code: 'TF-01472', final_price: 125.61 } as Service}
       open onOpenChange={() => {}}
     /></QueryClientProvider>);
-    const submit = screen.getByRole('button', { name: /Registar Pagamento/ });
+    const submit = screen.getByRole('button', { name: 'Confirmar Pagamento' });
     await waitFor(() => expect(submit).toBeEnabled());
     state.payments = [{ id: 'p1', amount: 125, payment_method: 'dinheiro', is_pending_validation: false, validated_at: '2026-12-03T12:00:00Z' }];
     fireEvent.click(submit);
