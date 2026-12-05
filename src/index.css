@@ -107,6 +107,9 @@
     --tracking-normal: 0em;
     --spacing: 0.25rem;
     --surface-glass: 0 0% 100%;
+    --media-background: 0 0% 5%;
+    --media-foreground: 0 0% 100%;
+    --media-muted: 0 0% 16%;
     --shadow-control: 0 1px 2px hsl(var(--foreground) / 0.07), inset 0 1px 0 hsl(var(--card) / 0.14);
     --shadow-panel: 0 24px 80px -20px hsl(var(--foreground) / 0.22), 0 4px 16px hsl(var(--foreground) / 0.06);
     --skeleton-sheen: linear-gradient(100deg, transparent 20%, hsl(var(--card) / 0.75) 50%, transparent 80%);
@@ -747,6 +750,13 @@ body.tour-active .fixed[data-state="open"][role="dialog"] {
   scrollbar-gutter: stable;
 }
 .native-dialog > * { min-width: 0; }
+.service-photo-viewer {
+  --foreground: var(--media-foreground);
+  --muted: var(--media-muted);
+  --muted-foreground: var(--media-foreground);
+  background: hsl(var(--media-background) / 0.95);
+  color: hsl(var(--media-foreground));
+}
 .native-dialog [data-dialog-footer] { flex-shrink: 0; }
 [data-sheet-side="bottom"], [data-sheet-side="top"] {
   max-height: calc(100dvh - 1.5rem);

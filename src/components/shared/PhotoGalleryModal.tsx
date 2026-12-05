@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight, Trash2, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -71,25 +71,28 @@ export function PhotoGalleryModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent presentation="fullscreen" className="max-w-full w-full h-full max-h-[100dvh] p-0 bg-black/95 border-none rounded-none [&>button]:hidden z-50">
+      <DialogContent presentation="fullscreen" aria-describedby={undefined} className="service-photo-viewer block max-w-full w-full h-[100dvh] min-h-[100dvh] max-h-[100dvh] overflow-hidden p-0 border-none rounded-none [&>button]:hidden z-50">
+        <DialogTitle className="sr-only">Fotografias do serviço</DialogTitle>
         {/* Top bar */}
         <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4">
           <Button
             variant="ghost"
             size="icon"
-            className="text-white hover:bg-white/20 h-9 w-9"
+            className="text-foreground hover:bg-foreground/20 hover:text-foreground h-11 w-11"
+            aria-label="Fechar fotografias"
             onClick={() => onOpenChange(false)}
           >
             <X className="h-5 w-5" />
           </Button>
-          <span className="text-white/80 text-sm font-medium">
+          <span className="text-foreground/80 text-sm font-medium">
             {current + 1} / {photos.length}
           </span>
           {onDelete && (
             <Button
               variant="ghost"
               size="icon"
-              className="text-white hover:bg-destructive h-9 w-9"
+              className="text-foreground hover:bg-destructive hover:text-destructive-foreground h-11 w-11"
+              aria-label="Eliminar fotografia"
               onClick={() => setShowDeleteConfirm(true)}
               disabled={isDeleting}
             >
@@ -113,6 +116,7 @@ export function PhotoGalleryModal({
                       src={photo.file_url}
                       alt={photo.description || 'Foto do serviço'}
                       className="max-w-full max-h-[85dvh] object-contain select-none shadow-2xl"
+                      placeholderClassName="w-full h-[65dvh]"
                       draggable={false}
                       loading="eager"
                     />
@@ -127,7 +131,8 @@ export function PhotoGalleryModal({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 text-white hover:bg-white/20 h-10 w-10 hidden sm:flex"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 text-foreground hover:bg-foreground/20 hover:text-foreground h-11 w-11"
+                  aria-label="Fotografia anterior"
                   onClick={scrollPrev}
                 >
                   <ChevronLeft className="h-6 w-6" />
@@ -135,7 +140,8 @@ export function PhotoGalleryModal({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-white hover:bg-white/20 h-10 w-10 hidden sm:flex"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-foreground hover:bg-foreground/20 hover:text-foreground h-11 w-11"
+                  aria-label="Fotografia seguinte"
                   onClick={scrollNext}
                 >
                   <ChevronRight className="h-6 w-6" />
@@ -148,7 +154,7 @@ export function PhotoGalleryModal({
         {/* Bottom info */}
         <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-center gap-2 pb-6">
           {currentPhoto?.photo_type && (
-            <Badge variant="secondary" className="bg-white/20 text-white border-none">
+            <Badge variant="secondary" className="bg-foreground/20 text-foreground border-none">
               {PHOTO_TYPE_LABELS[currentPhoto.photo_type as PhotoType] || currentPhoto.photo_type}
             </Badge>
           )}
@@ -158,7 +164,7 @@ export function PhotoGalleryModal({
               {photos.map((_, i) => (
                 <div
                   key={i}
-                  className={`h-1.5 w-1.5 rounded-full transition-colors ${i === current ? 'bg-white' : 'bg-white/40'
+                  className={`h-1.5 w-1.5 rounded-full transition-colors ${i === current ? 'bg-foreground' : 'bg-foreground/40'
                     }`}
                 />
               ))}

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Eliminar timeouts de fotografias privadas: comparação UUID indexada em fotos, assinaturas e anexos; teste real das dez fotos TF-01472/TF-00606 passou nos três perfis em menos de cinco segundos, com recusa de monitor, visitante, conta sem função e ficheiros sem ligação.
+- [x] Reservar dimensões e carregamento visível na ampliação; galeria verificada com imagens de teste a 428x792 e 1280x1800, navegação funcional e sem erros; confirmação das imagens reais na interface continua bloqueada pela sessão externa.
+
 - [x] Fotografias: cinco ficheiros do TF-00606 confirmados; carregamento recupera após sessão/restabelecimento da ligação, caminhos privados suportados e botão para repetir em caso de falha; 11 testes passam, acesso autenticado continua não verificado.
 
 - [x] Corrigir duplicação ao validar pagamentos e impedir registos com saldo desatualizado; regressões do modal passam.
