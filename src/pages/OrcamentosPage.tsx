@@ -44,6 +44,8 @@ import { EditBudgetDetailsModal } from '@/components/modals/EditBudgetDetailsMod
 import { BudgetDetailPanel } from '@/components/shared/BudgetDetailPanel';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { getBudgetServiceFinancials } from '@/utils/budgetConversion';
+import { invalidateServiceQueries } from '@/lib/queryInvalidation';
 
 const STATUS_CONFIG = {
   pendente: { label: 'Pendente', color: 'bg-yellow-500 text-black' },
@@ -141,7 +143,7 @@ export default function OrcamentosPage() {
          const { error } = await supabase.from('services').update({
            awaiting_budget_approval: false,
            final_price: budget.estimated_total,
-           pricing_description: budget.pricing_description,
+           ...getBudgetServiceFinancials(budget),
            pending_pricing: false,
            status: 'concluidos' // Assume it was done, or it will be determined by normal flow
          }).eq('id', budget.source_service_id);
@@ -152,7 +154,8 @@ export default function OrcamentosPage() {
 
          toast.success('Orçamento vinculado: O serviço original foi desbloqueado com sucesso!');
          queryClient.invalidateQueries({ queryKey: ['budgets'] });
-         queryClient.invalidateQueries({ queryKey: ['services'] });
+         queryClient.invalidateQueries({ queryKey: ['customer-budgets'] });
+         invalidateServiceQueries(queryClient, budget.source_service_id);
        } catch (err) {
          console.error('Error unlocking service:', err);
          toast.error('Erro ao repor serviço original.');

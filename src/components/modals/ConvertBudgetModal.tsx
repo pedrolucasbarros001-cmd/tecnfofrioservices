@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Wrench, Settings, Package, MapPin, Building2, CalendarIcon, UserCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { format } from 'date-fns';
@@ -31,6 +32,8 @@ import { humanizeError } from '@/utils/errorMessages';
 import { useTechnicians } from '@/hooks/useTechnicians';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { getBudgetServiceFinancials } from '@/utils/budgetConversion';
+import { invalidateServiceQueries } from '@/lib/queryInvalidation';
 
 interface ConvertBudgetModalProps {
   open: boolean;
@@ -90,6 +93,7 @@ export function ConvertBudgetModal({
   const [serviceAddress, setServiceAddress] = useState<string>('');
   const [servicePostalCode, setServicePostalCode] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: technicians = [] } = useTechnicians(true);
 
@@ -134,6 +138,7 @@ export function ConvertBudgetModal({
     try {
       await ensureValidSession();
       const { applianceType, faultDescription } = extractBudgetDetails(budget);
+      const financials = getBudgetServiceFinancials(budget);
 
       // For non-reparacao, location is always cliente
       const finalLocation = serviceType !== 'reparacao' ? 'cliente' : serviceLocation;
@@ -153,7 +158,7 @@ export function ConvertBudgetModal({
           model: budget.model,
           fault_description: faultDescription,
           notes: budget.notes,
-          pricing_description: budget.pricing_description,
+          ...financials,
           service_type: serviceType,
           status,
           service_location: finalLocation,
@@ -181,7 +186,10 @@ export function ConvertBudgetModal({
 
       if (updateError) throw updateError;
 
-      toast.success('Orçamento convertido! Serviço criado com sucesso.');
+      invalidateServiceQueries(queryClient, service.id);
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      queryClient.invalidateQueries({ queryKey: ['customer-budgets'] });
+      toast.success('Orçamento convertido! Todos os artigos e valores foram transferidos para o serviço.');
       onSuccess?.();
       handleClose();
     } catch (error) {

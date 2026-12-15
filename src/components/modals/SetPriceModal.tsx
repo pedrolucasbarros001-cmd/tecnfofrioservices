@@ -31,6 +31,7 @@ import {
   calculateTotals
 } from '@/components/pricing/PriceLineItems';
 import { PricingSummary, calculateDiscount } from '@/components/pricing/PricingSummary';
+import { parseAdminPricing } from '@/utils/adminPricingUtils';
 
 // Schema — items can be empty if history exists
 const lineItemSchema = z.object({
@@ -105,30 +106,18 @@ export function SetPriceModal({ service, open, onOpenChange }: SetPriceModalProp
       let existingAdjustment = 0;
       let existingObservations = '';
 
-      if (service.pricing_description) {
-        try {
-          const parsed = JSON.parse(service.pricing_description) as PricingData;
-          if (parsed.items && Array.isArray(parsed.items)) {
-            existingItems = parsed.items.map(item => ({
-              reference: item.ref || '',
-              description: item.desc || '',
-              quantity: item.qty || 1,
-              unit_price: item.price || 0,
-              tax_rate: item.tax_rate ?? item.tax ?? 0,
-            }));
-          }
-          if (parsed.discount) {
-            existingDiscount = parsed.discount;
-          }
-          if (parsed.adjustment !== undefined) {
-            existingAdjustment = parsed.adjustment;
-          }
-          if (parsed.observations) {
-            existingObservations = parsed.observations;
-          }
-        } catch {
-          // fallback
-        }
+      const parsedPricing = parseAdminPricing(service.pricing_description);
+      if (parsedPricing) {
+        existingItems = parsedPricing.items.map(item => ({
+          reference: item.ref,
+          description: item.desc,
+          quantity: item.qty,
+          unit_price: item.price,
+          tax_rate: item.tax,
+        }));
+        existingDiscount = parsedPricing.discount ?? null;
+        existingAdjustment = parsedPricing.adjustment ?? 0;
+        existingObservations = parsedPricing.observations ?? '';
       }
 
       if (existingItems.length === 0) {

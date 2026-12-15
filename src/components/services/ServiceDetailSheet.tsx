@@ -88,6 +88,7 @@ import { humanizeError } from '@/utils/errorMessages';
 import { formatShiftLabel, parseLocalDate } from '@/utils/dateUtils';
 import { openStorageFile } from "@/utils/storageUrl";
 import { SignedImage } from '@/components/shared/SignedImage';
+import { calculateAdminPricingTotals, parseAdminPricing } from '@/utils/adminPricingUtils';
 import { confirmedPaymentTotal } from '@/utils/paymentBalance';
 
 // Helper: safe date formatting to prevent crashes on "Invalid Date"
@@ -377,12 +378,20 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
     return groups;
   }, {} as Record<string, typeof serviceParts>);
 
-  // Calculate consolidated financials from parts
-  const totalArticlesAmount = serviceParts
+  // Administrative pricing is authoritative; service parts remain the legacy fallback.
+  const displayService = fullData || service;
+  const centralPricing = React.useMemo(
+    () => parseAdminPricing(displayService?.pricing_description),
+    [displayService?.pricing_description]
+  );
+  const centralItems = centralPricing?.items ?? [];
+  const centralTotals = centralPricing ? calculateAdminPricingTotals(centralPricing) : null;
+
+  const totalArticlesAmount = centralTotals?.subtotal ?? serviceParts
     .filter((p: any) => !p.is_requested)
     .reduce((sum: number, p: any) => sum + ((p.cost || 0) * (p.quantity || 1)), 0);
 
-  const totalArticlesIVA = serviceParts
+  const totalArticlesIVA = centralTotals?.taxTotal ?? serviceParts
     .filter((p: any) => !p.is_requested)
     .reduce((sum: number, p: any) => sum + (((p.cost || 0) * (p.quantity || 1)) * ((p.iva_rate || 0) / 100)), 0);
 
@@ -534,26 +543,6 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
       toast.error('Erro ao confirmar pagamento');
     }
   };
-
-  // Use fullData (which has fresh customer join) when available, fallback to prop
-  const displayService = fullData || service;
-
-  // Priority: pricing_description (admin-edited) > service_parts (technician-registered)
-  const centralItems = React.useMemo(() => {
-    if (!displayService) return [];
-    // If pricing_description exists with items, always use it (it's the admin's final version)
-    if (displayService?.pricing_description) {
-      try {
-        const parsed = JSON.parse(displayService.pricing_description);
-        if (parsed.items && Array.isArray(parsed.items) && parsed.items.length > 0) {
-          return parsed.items;
-        }
-      } catch (e) {
-        // fall through to service_parts
-      }
-    }
-    return [];
-  }, [displayService?.pricing_description]);
 
   if (!service) return null;
 
@@ -1034,8 +1023,8 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
                               const lineTotal = qty * price;
                               return (
                                 <tr key={idx} className="border-b border-dashed last:border-0">
-                                  <td className="py-2 text-muted-foreground">{item.ref || item.article || '-'}</td>
-                                  <td className="py-2 font-medium">{item.desc || item.description || '-'}</td>
+                                  <td className="py-2 text-muted-foreground">{item.ref || '-'}</td>
+                                  <td className="py-2 font-medium">{item.desc || '-'}</td>
                                   <td className="py-2 text-center">{qty}</td>
                                   <td className="py-2 text-right">{price.toFixed(2)}€</td>
                                   <td className="py-2 text-right font-semibold">{lineTotal.toFixed(2)}€</td>

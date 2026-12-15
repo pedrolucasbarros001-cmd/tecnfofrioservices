@@ -156,11 +156,11 @@ export function ServicePrintModal({ service, open, onOpenChange }: ServicePrintM
   const hasPricingItems = pricingArticles.length > 0;
   const displayItems = hasPricingItems
     ? pricingArticles.map(item => ({
-      name: item.desc,
-      code: item.ref,
-      qty: item.qty,
-      price: item.price,
-      tax: item.tax
+      name: item.desc ?? item.description,
+      code: item.ref ?? item.article ?? item.details,
+      qty: item.qty ?? item.quantity ?? 1,
+      price: item.price ?? item.unit_price ?? 0,
+      tax: item.tax ?? item.tax_rate ?? 0
     }))
     : usedParts.map(p => ({
       name: p.part_name,

@@ -454,7 +454,7 @@ export default function ServicePrintPage() {
                   {pricingDetails.hasItemizedPricing && pricingDetails.items.length > 0 ? (
                     pricingDetails.items.map((item: any, idx: number) => (
                       <tr key={idx} className="border-b border-dashed align-middle transition-colors hover:bg-slate-50/50">
-                        <td className="py-1.5 px-2">{item.ref || item.article || '-'}</td>
+                        <td className="py-1.5 px-2">{item.ref || item.article || item.details || '-'}</td>
                         <td className="py-1.5 px-2">{item.desc || item.description || '-'}</td>
                         <td className="py-1.5 px-2 text-center">{item.qty || item.quantity || 1}</td>
                         <td className="py-1.5 px-2 text-right">{(item.unit_price || item.price || 0).toFixed(2)} €</td>

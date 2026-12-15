@@ -26,6 +26,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useQuery } from '@tanstack/react-query';
 import { logActivity } from '@/utils/activityLogUtils';
 import { useAuth } from '@/contexts/AuthContext';
+import { parseAdminPricing } from '@/utils/adminPricingUtils';
 
 interface Part {
   id?: string;
@@ -126,21 +127,17 @@ export function EditServiceDetailsModal({ open, onOpenChange, service, onSuccess
       let existingDiscount: { type: 'euro' | 'percent'; value: number } | null = null;
       let existingAdjustment = 0;
 
-      if (service.pricing_description) {
-        try {
-          const parsed = JSON.parse(service.pricing_description);
-          if (parsed.items && Array.isArray(parsed.items)) {
-            existingItems = parsed.items.map((item: any) => ({
-              reference: item.ref || '',
-              description: item.desc || '',
-              quantity: item.qty || 1,
-              unit_price: item.price || 0,
-              tax_rate: item.tax_rate ?? item.tax ?? 0,
-            }));
-          }
-          if (parsed.discount) existingDiscount = parsed.discount;
-          if (parsed.adjustment !== undefined) existingAdjustment = parsed.adjustment;
-        } catch { }
+      const parsedPricing = parseAdminPricing(service.pricing_description);
+      if (parsedPricing) {
+        existingItems = parsedPricing.items.map(item => ({
+          reference: item.ref,
+          description: item.desc,
+          quantity: item.qty,
+          unit_price: item.price,
+          tax_rate: item.tax,
+        }));
+        existingDiscount = parsedPricing.discount ?? null;
+        existingAdjustment = parsedPricing.adjustment ?? 0;
       }
 
       // If no pricing_description yet, migrate from service_parts or base costs
