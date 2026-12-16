@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Orçamentos de seguro identificados na listagem e ligados na ficha da assistência; escolha reposta no fluxo de visita. TF-01776 finalizado associa ORC-01755/ORC-01754; testes de seleção, listagem e impressão passam. Verificação visual autenticada indisponível no Supabase externo.
+
 - [x] Transferir integralmente artigos, IVA, descontos e mão de obra ao converter orçamentos; assistências antigas legíveis na edição, impressão e fluxo técnico; 50 testes passam, confirmação com sessão real pendente.
 
 - [x] Eliminar timeouts de fotografias privadas: comparação UUID indexada em fotos, assinaturas e anexos; teste real das dez fotos TF-01472/TF-00606 passou nos três perfis em menos de cinco segundos, com recusa de monitor, visitante, conta sem função e ficheiros sem ligação.

@@ -88,6 +88,7 @@ import { humanizeError } from '@/utils/errorMessages';
 import { formatShiftLabel, parseLocalDate } from '@/utils/dateUtils';
 import { openStorageFile } from "@/utils/storageUrl";
 import { SignedImage } from '@/components/shared/SignedImage';
+import { ServiceInsuranceBudgetLink } from '@/components/services/ServiceInsuranceBudgetLink';
 import { calculateAdminPricingTotals, parseAdminPricing } from '@/utils/adminPricingUtils';
 import { confirmedPaymentTotal } from '@/utils/paymentBalance';
 
@@ -342,6 +343,24 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
     },
     enabled: !!service?.id && open,
   });
+
+  const { data: insuranceBudgets = [] } = useQuery({
+    queryKey: ['service-insurance-budgets', service?.id],
+    queryFn: async () => {
+      if (!service?.id) return [];
+      const { data, error } = await supabase
+        .from('budgets')
+        .select('id, code, status, created_at')
+        .eq('is_insurance_budget', true)
+        .or(`source_service_id.eq.${service.id},converted_service_id.eq.${service.id}`)
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!service?.id && open,
+  });
+  const insuranceBudget = insuranceBudgets[0];
 
   const serviceParts = fullData?.parts || [];
   const servicePayments = fullData?.payments || [];
@@ -760,6 +779,12 @@ export function ServiceDetailSheet({ service, open, onOpenChange, onServiceUpdat
                     <Shield className="h-3 w-3 mr-1" />
                     Garantia
                   </Badge>
+                )}
+                {insuranceBudget && (
+                  <ServiceInsuranceBudgetLink
+                    budgetId={insuranceBudget.id}
+                    budgetCode={insuranceBudget.code || 'Sem código'}
+                  />
                 )}
 
               </div>

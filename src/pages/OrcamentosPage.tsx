@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, Plus, FileText, Check, X, ArrowRight, Trash2, Pencil } from 'lucide-react';
+import { Search, Plus, FileText, Check, X, ArrowRight, Trash2, Pencil, ShieldCheck } from 'lucide-react';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -283,6 +283,12 @@ export default function OrcamentosPage() {
                       <TableCell className="font-mono font-semibold text-primary">
                         <div className="flex flex-col gap-1 items-start">
                           <span>{budget.code}</span>
+                          {budget.is_insurance_budget && (
+                            <Badge variant="outline" className="gap-1 border-primary/20 bg-primary/5 text-[10px] uppercase text-primary">
+                              <ShieldCheck className="h-3 w-3" />
+                              Seguro
+                            </Badge>
+                          )}
                           {budget.source_service_id && (
                             <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-200 uppercase">
                               Serviço Em Espera

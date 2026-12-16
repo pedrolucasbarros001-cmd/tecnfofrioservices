@@ -52,6 +52,7 @@ import { CameraCapture } from "@/components/shared/CameraCapture";
 import { SignatureCanvas } from "@/components/shared/SignatureCanvas";
 import { FieldPaymentStep } from "@/components/technician/FieldPaymentStep";
 import { AdminPricingReadOnly } from "@/components/technician/AdminPricingReadOnly";
+import { InsuranceBudgetOption } from "@/components/technician/InsuranceBudgetOption";
 import { useFlowPersistence, deriveStepFromDb, isValidStepForFlow } from "@/hooks/useFlowPersistence";
 import { parseAdminPricing, calculateAdminPricingTotals, type AdminPricingData } from "@/utils/adminPricingUtils";
 import type { Service, PhotoType } from "@/types/database";
@@ -833,6 +834,9 @@ export function VisitFlowModals({ service, isOpen, onClose, onComplete, mode = "
       toast.success("Enviado para Orçamento no painel!");
       
       invalidateServiceQueries(queryClient, service.id);
+      queryClient.invalidateQueries({ queryKey: ['service-insurance-budgets', service.id] });
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      queryClient.invalidateQueries({ queryKey: ['customer-budgets'] });
       clearState();
       saveStateToDb(null as any);
       onComplete(); // Closes the modal flow
@@ -1840,7 +1844,11 @@ export function VisitFlowModals({ service, isOpen, onClose, onComplete, mode = "
                 </label>
               )}
 
-              {/* Orçamento para Seguro checkbox removed as requested */}
+              <InsuranceBudgetOption
+                checked={formData.isInsuranceBudget}
+                onChange={(isInsuranceBudget) => setFormData(previous => ({ ...previous, isInsuranceBudget }))}
+                disabled={isSubmitting}
+              />
             </div>
             <DialogFooter className="flex gap-2 mt-4">
               <Button variant="outline" className="flex-1" onClick={() => safeSetStep("pedir_peca")}>
