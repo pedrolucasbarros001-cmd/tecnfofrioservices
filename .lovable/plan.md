@@ -14,18 +14,12 @@ O aparelho deve ganhar importância na experiência, sem tornar o seu mapeamento
 
 Quando uma skill contradizer o projeto, prevalecem as suas regras: modo claro, azul #2B4F84, cantos base de 0,5 rem, cores semânticas em HSL e conteúdos em pt-PT. Não trocar a tecnologia nem instalar bibliotecas apenas para reproduzir um efeito.
 
-## Base confirmada e limites da análise
-A leitura atual confirmou:
-- Dez cartões operacionais no Dashboard, com contagens e destinos próprios; superfícies azuis dominantes e contadores animados desde zero durante 700 ms.
-- Secções de Centro de Ação, financeiro, evolução, conversão, clientes, gargalos, equipa e histórico.
-- Estilos partilhados de pressão, elevação, superfícies nativas, janelas adaptativas e redução de movimento. O objetivo é afiná-los, não duplicá-los.
-- Acesso ao Dashboard limitado ao dono pela rota e pela própria página. A secretária tem os seus ecrãs operacionais; a revisão visual não altera esse acesso.
-- Ficha de cliente com aparelhos e seleção rápida de aparelhos no formulário de criação de serviço. O mesmo seletor não aparece nos outros três formulários de criação pesquisados.
-- Formulários distintos de serviço, orçamento, instalação e entrega; ficha de serviço com cliente, informação técnica, pagamentos, fotos, assinaturas e histórico.
-- Performance com detalhe expansível por técnico e secção de qualidade e eficiência.
-- Testes existentes para pagamentos, aparelhos, impressão, conversão de orçamento, seguro, imagens e gestão.
+## Base confirmada e limites
+A leitura confirmou dez cartões operacionais no Dashboard, com destinos próprios, superfícies azuis dominantes e contadores de 700 ms. Existem secções de ação, financeiro, evolução, conversão, clientes, gargalos, equipa e histórico, além de estilos partilhados de interação e redução de movimento.
 
-Isto é um levantamento preliminar por código, não uma auditoria concluída do sistema inteiro. A inspeção visual com sessão autenticada e a análise detalhada de cada fluxo fazem parte da primeira fase. Não foram consultados dados reais nesta análise; não se conclui nada sobre valores, políticas ativas ou qualidade dos registos.
+O Dashboard é exclusivo do dono. Há ficha de cliente com aparelhos, seleção rápida no formulário de serviço, quatro formulários distintos de criação, fichas com evidências e pagamentos, e detalhe de qualidade expansível na Performance. Existem testes destes fluxos.
+
+Este levantamento por código não é uma auditoria visual completa. Não foram consultados dados reais: valores, políticas ativas e qualidade dos registos continuam por verificar quando forem relevantes.
 
 ## Fase 1 — Auditoria transversal e primeiro refinamento do Dashboard
 
@@ -106,22 +100,19 @@ Inventariar referências fixas à empresa e pontos que uma futura adaptação ex
 **Ponto de validação:** consistência entre perfis e lista clara do que pode ser personalizado numa futura venda.
 
 ## Detalhes técnicos
-- Manter React/Vite, React Router, Tailwind v3, componentes existentes e consultas atuais.
-- Centralizar materiais e movimento em `src/index.css` e nas variantes das primitivas existentes, sem novos estilos globais que afetem impressão inadvertidamente.
-- Preservar chaves de consulta, invalidações, recuperação de sessão e regras de acesso.
-- Evitar alterações às consultas, novos canais de atualização em tempo real e migrações por motivos estéticos.
-- Ler os guias de cada pasta antes de editar; usar os testes existentes como proteção e acrescentar testes pequenos apenas para regras funcionais efetivamente alteradas.
-- Cada fase deve ter alterações delimitadas, verificações próprias e possibilidade de restaurar os ficheiros da fase sem mexer nos dados.
+- Preservar React/Vite, React Router, Tailwind v3, consultas, chaves e invalidações atuais.
+- Centralizar materiais e movimento em `src/index.css` e nas primitivas existentes; proteger impressão.
+- Ler os guias de pasta antes de editar; evitar migrações, novas consultas e canais em tempo real por motivos visuais.
+- Alterações delimitadas por fase, com testes relevantes e possibilidade de restaurar os ficheiros sem mexer nos dados.
 
 ## Verificação e critérios de conclusão
-1. Verificar o estado inicial no navegador e registar o que não puder ser observado.
-2. Conferir cada fase a 1280×1800 e 428×792, incluindo scroll, teclado, foco, toque, conteúdo longo e redução de movimento.
-3. Confirmar que os dez cartões continuam a apontar para os mesmos destinos e mantêm as contagens.
-4. Executar os testes relevantes: aparelhos/rastos de edição, conversão e seguro, preços, pagamentos, imagens e contactos de impressão conforme o âmbito da fase.
-5. Exercitar gravações e transições em ambiente de teste autorizado, sem criar pagamentos ou serviços reais apenas para validar apresentação.
-6. Ler os resultados de verificação após a última alteração e corrigir os erros antes de declarar a fase concluída.
-7. Sem sessão autenticada disponível, identificar a validação pendente; testes isolados ou dados simulados não substituem a confirmação no ecrã real.
-8. Parar para validar a experiência de cada fase antes de avançar para a seguinte.
+- Observar o estado inicial; testar cada fase a 1280×1800 e 428×792, com teclado, foco, scroll, toque, conteúdo longo e redução de movimento.
+- Confirmar os mesmos destinos e contagens nos dez cartões.
+- Executar os testes relevantes de aparelhos, conversão/seguro, preços, pagamentos, imagens e contactos de impressão. Acrescentar testes pequenos para regras funcionais alteradas.
+- Exercitar gravações num ambiente de teste autorizado, sem criar pagamentos ou serviços reais para avaliar apresentação.
+- Corrigir erros após a última alteração antes de concluir a fase.
+- Sem sessão autenticada, declarar a validação pendente: testes isolados não comprovam a experiência real.
+- Validar cada fase antes de avançar para a seguinte.
 
 ## Fora do âmbito
 Unificação comercial, novos estados ou fórmulas, alteração de permissões, abertura de ficheiros privados, migração de tecnologia, geração de media, importação/conversão em massa de aparelhos e implementação multiempresa. Uma falha funcional encontrada será descrita com evidência e tratada numa correção delimitada, não escondida no redesign.
