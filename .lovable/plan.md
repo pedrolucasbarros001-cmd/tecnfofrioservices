@@ -33,7 +33,7 @@ Para cada percurso, registar:
 - Evidência: código, observação no ecrã ou hipótese ainda por verificar.
 - Prioridade e proposta separada entre apresentação e alteração funcional.
 
-Não classificar campos parecidos como redundantes sem entender a finalidade de cada fluxo. Não corrigir lógica ou segurança por iniciativa desta revisão visual: apresentar separadamente o que exigir mudança funcional.
+Não eliminar campos parecidos sem compreender a sua finalidade. Separar propostas funcionais da revisão visual.
 
 ### 1.2 Organizar os dez cartões sem inventar indicadores
 Manter os nomes, contagens, filtros e destinos atuais. Agrupar visualmente:
@@ -44,7 +44,7 @@ Manter os nomes, contagens, filtros e destinos atuais. Agrupar visualmente:
 | Oficina e peças | Oficina; Pedir Peça; Espera Peça; Concluídos Oficina |
 | Comercial e encerramento | Orçamentar; Em Débito; Orçamentos; Finalizados |
 
-Os grupos são auxiliares de leitura, não novos estados ou somas. Não criar Atrasados, Por faturar ou Aguardando Aprovação como cartões adicionais. Não somar os indicadores para apresentar um total ativo: as contagens podem sobrepor-se.
+Os grupos não são estados ou somas. Não criar cartões de Atrasados, Por faturar ou Aguardando Aprovação. Não somar contagens que podem sobrepor-se.
 
 ### 1.3 Hierarquia do resto do Dashboard
 - Cabeçalho compacto, sem repetir números dos cartões.
