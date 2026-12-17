@@ -1,45 +1,118 @@
-# Dashboard — saúde da empresa e equipa
+# Masterização da interface e UX — sistema inteiro, por fases
 
 ## Objetivo
-Acrescentar uma leitura clara da saúde do negócio ao dashboard atual, disponível para dono e secretaria, sem retirar os atalhos, o histórico de atividades ou qualquer função operacional. Não alterar impressões, criação de serviços, autenticação nem a página de Performance existente.
+Melhorar a leitura, a hierarquia e a interação no computador e telemóvel, preservando as rotinas de dono, secretária e técnicos. Começar pelo Dashboard e validar cada fase antes de alargar as alterações.
 
-## 1. Adaptar as métricas aos dados reais
-- **Recebido este mês:** soma dos pagamentos confirmados pela data do pagamento, com comparação com o mês anterior. Não apresentar o valor dos serviços como dinheiro recebido ou lucro.
-- **Por precificar:** manter a regra atual de `pending_pricing` e preço zero; não classificar automaticamente garantias sem preço como não faturadas.
-- **Orçamentos aceites:** percentagem de aprovados e convertidos entre os aprovados, convertidos e recusados criados nos últimos 30 dias; mostrar “Sem decisões” quando não houver base de cálculo.
-- **Valor médio dos serviços:** média dos preços positivos dos serviços criados nos últimos 30 dias, identificando esse período claramente; não chamar a este valor lucro ou receita recebida.
-- **Operação:** serviços abertos por estado e serviços criados esta semana, conservando as contagens independentes atuais.
-- Não mostrar tempo médio de resolução: não existe uma data de conclusão fiável. Não inventar datas nem alterar os serviços antigos para obter esta métrica.
+O aparelho deve ganhar importância na experiência, sem tornar o seu mapeamento uma barreira à criação ou continuação do trabalho. Esta revisão não aprova a unificação de Orçamentar com Orçamentos nem a substituição dos formulários por um único fluxo.
 
-## 2. Organizar o dashboard
-- Cabeçalho simples com botão de atualizar e indicação dos períodos usados.
-- Resumo financeiro com quatro indicadores, sem alertas exagerados.
-- Gráfico de pagamentos confirmados dos últimos seis meses, incluindo meses a zero e valores em euros.
-- Distribuição dos serviços abertos por estado, usando os nomes atuais do sistema.
-- Secção da equipa com técnicos ativos e inativos, incluindo quem não tem serviços; ordenação por nome, sem pódio ou competição.
-- Para a equipa, apresentar serviços criados nos últimos 30 dias: total, atualmente reparados/concluídos, ainda em curso e valor dos serviços. Deixar explícito que a seleção é pela criação, não pela data de conclusão, e que o valor não mede qualidade nem pagamentos recebidos.
-- Preservar todos os atalhos atuais e o histórico, organizados em secções próprias.
-- Computador: gráficos lado a lado quando houver espaço. Telemóvel: sequência vertical, indicadores em duas colunas e tabela com deslocamento próprio, sem alargar a página.
-- Carregamento com skeletons; falhas com mensagem discreta e opção de tentar novamente, nunca apresentadas como zeros reais.
+## Referências e critérios
+- **Emil / Design Engineering:** resposta imediata, estabilidade visual e movimento discreto.
+- **Design UI/UX Apps:** hierarquia, informação progressiva e coerência visual.
+- **Motion Design:** durações coerentes, sem impor movimento ambiente ou camadas decorativas.
+- **Engenharia Web Segura:** preservar permissões e ficheiros privados; hipóteses não são falhas confirmadas.
+- **Higgsfield Website:** apenas composição; não reconstruir o sistema como loja ou site promocional.
 
-## 3. Acesso e segurança
-- Disponibilizar o endereço atual do dashboard a dono e secretaria; acrescentar o respetivo acesso no menu da secretaria sem mudar o seu ecrã inicial.
-- Técnicos e monitores continuam sem acesso ao dashboard administrativo.
-- Validar também as permissões no Supabase: não confiar apenas na ocultação da página.
+Prevalecem as regras do projeto: modo claro, azul #2B4F84, cantos base de 0,5 rem, cores semânticas em HSL e pt-PT. Não trocar tecnologia ou instalar bibliotecas por um efeito.
+
+## Base confirmada e limites
+A leitura confirmou dez cartões operacionais no Dashboard, com destinos próprios, superfícies azuis dominantes e contadores de 700 ms. Existem secções de ação, financeiro, evolução, conversão, clientes, gargalos, equipa e histórico, além de estilos partilhados de interação e redução de movimento.
+
+O Dashboard é exclusivo do dono. Há ficha de cliente com aparelhos, seleção rápida no formulário de serviço, quatro formulários distintos de criação, fichas com evidências e pagamentos, e detalhe de qualidade expansível na Performance. Existem testes destes fluxos.
+
+Este levantamento por código não é uma auditoria visual completa. Não foram consultados dados reais: valores, políticas ativas e qualidade dos registos continuam por verificar quando forem relevantes.
+
+## Fase 1 — Auditoria transversal e primeiro refinamento do Dashboard
+
+### 1.1 Mapear antes de alterar
+Inventariar os ecrãs e percursos por perfil: acesso, navegação, clientes/aparelhos, criação, execução técnica, oficina/peças, comercial, pagamentos, evidências, impressão, Performance e preferências.
+
+Para cada percurso, registar:
+- Tarefa, ponto de entrada, informações necessárias e ação final.
+- Elementos que devem ficar visíveis e detalhes secundários.
+- Interrupções, repetições, problemas de leitura e limitações no telemóvel.
+- Evidência: código, observação no ecrã ou hipótese ainda por verificar.
+- Prioridade e proposta separada entre apresentação e alteração funcional.
+
+Não eliminar campos parecidos sem compreender a sua finalidade. Separar propostas funcionais da revisão visual.
+
+### 1.2 Organizar os dez cartões sem inventar indicadores
+Manter os nomes, contagens, filtros e destinos atuais. Agrupar visualmente:
+
+| Grupo | Cartões existentes |
+| --- | --- |
+| Intervenções | Aberto; Em Execução |
+| Oficina e peças | Oficina; Pedir Peça; Espera Peça; Concluídos Oficina |
+| Comercial e encerramento | Orçamentar; Em Débito; Orçamentos; Finalizados |
+
+Os grupos não são estados ou somas. Não criar cartões de Atrasados, Por faturar ou Aguardando Aprovação. Não somar contagens que podem sobrepor-se.
+
+### 1.3 Hierarquia do resto do Dashboard
+- Cabeçalho compacto, sem repetir números dos cartões.
+- Cartões operacionais com superfície clara, números legíveis e azul reservado para ênfase.
+- Centro de Ação como acompanhamento de casos concretos; não repetir a mesma lista noutra secção.
+- Gestão organizada em blocos de financeiro, evolução/comercial e clientes/eficiência, reutilizando informação existente e indicando os períodos.
+- Gargalos separados dos casos de ação; histórico preservado numa área secundária reconhecível.
+- Computador: composição em colunas quando o conteúdo permitir. Telemóvel: leitura vertical e cartões em duas colunas, sem deslocamento horizontal da página.
+- Valores reais apresentados sem uma contagem longa desde zero; respeitar também a redução de movimento nas animações feitas por JavaScript.
+
+Não mudar fórmulas nem acrescentar indicadores nesta fase. Se a auditoria questionar uma métrica, documentar a definição e verificar a origem antes de propor uma correção.
+
+### 1.4 Acabamento e interação
+Bordas finas translúcidas, sombras discretas em camadas, cantos coerentes com os tokens atuais, números tabulares e foco visível. Pressão curta ao toque, elevação apenas com rato e transições de aproximadamente 120–220 ms nas interações frequentes.
+
+Cartões navegáveis devem funcionar com teclado e mostrar o seu propósito. Evitar cascatas longas, grandes deslocações, animações repetidas a cada atualização e efeitos que atrasem a ação. Não usar cor como único sinal de urgência nem criar urgência sem uma regra já confirmada.
+
+**Ponto de validação:** apresentar o Dashboard no computador e telemóvel; validar organização e intensidade do acabamento antes de o aplicar aos restantes ecrãs.
+
+## Fase 2 — Navegação, listas e fichas
+Aplicar a linguagem validada a Geral, Oficina, Clientes, ecrãs da secretária e listas dos técnicos.
+- Uniformizar títulos, filtros, pesquisa, ações e estados de carregamento/vazio/erro.
+- Dar maior destaque ao cliente e aparelho nas fichas, mantendo ações e permissões atuais.
+- Separar leitura operacional, financeira e evidências sem esconder a ação necessária ao trabalho.
+- Preservar abertura de fichas, fecho de janelas, foco, scroll, notificações e aviso de novidade.
+- Afinar miniaturas e galeria de fotografias sem alterar acesso privado, assinatura de URLs ou regras de upload.
+
+**Ponto de validação:** percorrer pesquisa → ficha → ação → regresso à lista em cada perfil abrangido.
+
+## Fase 3 — Aparelhos e formulários de criação
+Auditar os casos de cliente novo, cliente existente sem aparelho, cliente com aparelhos e dados incompletos. Usar essa análise para melhorar apresentação, reconhecimento do aparelho e seleção, sem substituir os quatro formulários.
+
+Primeiro, organizar os campos atuais em blocos claros e melhorar a seleção já existente. Depois, apresentar uma proposta funcional específica para levar a seleção/criação opcional de aparelhos a orçamento, instalação e entrega.
+
+Essa extensão só será executada após validar associações, gravação, reutilização e prevenção de duplicados. Não confundir aparelhos semelhantes com o mesmo aparelho, nem apresentar um histórico como completo quando só existem dados parciais. Não fazer conversão em massa de registos nesta revisão.
+
+**Ponto de validação:** criar ou selecionar um aparelho sem sair do fluxo, continuar quando permitido pelos requisitos atuais e confirmar que trocar de cliente não transporta o rascunho anterior.
+
+## Fase 4 — Comercial e execução técnica
+- Melhorar a leitura de artigos, peças, mão de obra, IVA, descontos e totais nas superfícies existentes.
+- Preservar a página Orçamentos do dono em termos de organização e funcionamento; só aplicar acabamento coerente, sem redesenho estrutural não solicitado.
+- Tornar origem do serviço, finalidade de seguro e ligação ao aparelho reconhecíveis onde os dados o permitirem.
+- Afinar os passos técnicos de visita, oficina, instalação e entrega, mantendo sequência, assinaturas, fotografias, peças e pagamentos obrigatórios atuais.
+- Manter Orçamentar e Orçamentos separados. A discussão sobre uma superfície comercial unificada fica fora desta execução.
+
+**Ponto de validação:** orçamento normal e de seguro, conversão para assistência, precificação, registo/validação de pagamento e evidências, sem alterações inesperadas de estado ou valor.
+
+## Fase 5 — Consistência final e preparação para adaptação
+Rever Performance, colaboradores, perfil, preferências, entrada e monitor quanto à linguagem visual. Preservar as seis métricas no detalhe dos técnicos, sem novos indicadores redundantes.
+
+Inventariar referências fixas à empresa e pontos que uma futura adaptação exigiria. Não implementar multiempresa, novos planos, subscrições, limpeza de dados ou alteração de domínio neste trabalho. Documentos de impressão ficam preservados; qualquer alteração visual neles terá validação própria.
+
+**Ponto de validação:** consistência entre perfis e lista clara do que pode ser personalizado numa futura venda.
 
 ## Detalhes técnicos
-- Criar uma função agregadora própria, protegida por verificação do papel dono/secretaria, com `search_path` fixo e execução revogada para público/anónimo.
-- Devolver apenas indicadores, séries mensais e totais por técnico; não enviar listas completas de serviços ao browser.
-- Transferir as contagens atuais para a mesma resposta agregada, preservando exatamente as suas regras, incluindo o indicador de dívida atual.
-- Usar React Query com cache de cinco minutos e atualização manual, sem novos canais Realtime nem consultas periódicas.
-- Reutilizar Recharts e os componentes existentes, cores semânticas e modo claro. Não instalar dependências desnecessárias.
-- Conter as alterações na página do dashboard, novos ficheiros de apoio, autorização da rota existente e entrada do menu da secretaria.
+- Preservar React/Vite, React Router, Tailwind v3, consultas, chaves e invalidações atuais.
+- Centralizar materiais e movimento em `src/index.css` e nas primitivas existentes; proteger impressão.
+- Ler os guias de pasta antes de editar; evitar migrações, novas consultas e canais em tempo real por motivos visuais.
+- Alterações delimitadas por fase, com testes relevantes e possibilidade de restaurar os ficheiros sem mexer nos dados.
 
-## Verificação
-- Testar concretamente pagamentos pendentes excluídos, meses sem pagamentos, denominador zero, orçamentos convertidos e técnicos sem atividade.
-- Verificar que as novas contagens coincidem com as atuais e que a função recusa chamadas sem acesso administrativo.
-- Verificar carregamento, erro, atualização e disposição a 1280 e 428 px.
-- A ligação externa ao Supabase limita testes com sessão real: não afirmar validação autenticada no ecrã se não houver uma sessão disponível. Não usar dados simulados como prova de funcionamento real.
+## Verificação e critérios de conclusão
+- Observar o estado inicial; testar cada fase a 1280×1800 e 428×792, com teclado, foco, scroll, toque, conteúdo longo e redução de movimento.
+- Confirmar os mesmos destinos e contagens nos dez cartões.
+- Executar os testes relevantes de aparelhos, conversão/seguro, preços, pagamentos, imagens e contactos de impressão. Acrescentar testes pequenos para regras funcionais alteradas.
+- Exercitar gravações num ambiente de teste autorizado, sem criar pagamentos ou serviços reais para avaliar apresentação.
+- Corrigir erros após a última alteração antes de concluir a fase.
+- Sem sessão autenticada, declarar a validação pendente: testes isolados não comprovam a experiência real.
+- Validar cada fase antes de avançar para a seguinte.
 
-## Fora deste trabalho
-Aparelhos do cliente, GPS, modo offline, alterações à Performance existente e novas datas de conclusão ficam fora deste dashboard.
+## Fora do âmbito
+Unificação comercial, novos estados ou fórmulas, alteração de permissões, abertura de ficheiros privados, migração de tecnologia, geração de media, importação/conversão em massa de aparelhos e implementação multiempresa. Uma falha funcional encontrada será descrita com evidência e tratada numa correção delimitada, não escondida no redesign.
