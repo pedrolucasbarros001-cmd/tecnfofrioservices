@@ -6,13 +6,13 @@ Melhorar a leitura, a hierarquia e a interação no computador e telemóvel, pre
 O aparelho deve ganhar importância na experiência, sem tornar o seu mapeamento uma barreira à criação ou continuação do trabalho. Esta revisão não aprova a unificação de Orçamentar com Orçamentos nem a substituição dos formulários por um único fluxo.
 
 ## Referências e critérios
-- **Emil Kowalski / Design Engineering:** detalhes de interação, resposta imediata, estabilidade visual, transições interrompíveis e efeitos proporcionais à frequência de utilização.
-- **Design UI/UX Apps, versão enviada:** hierarquia, ações reconhecíveis, informação progressiva, bordas transparentes e coerência entre texto, ícones e espaçamento.
-- **Motion Design:** coerência de duração e movimento; usar apenas o que ajuda uma ferramenta de trabalho. Não impor animação ambiente ou três camadas de movimento a cada interação.
-- **Engenharia Web Segura:** preservar autorização e acesso privado; distinguir hipótese de falha reproduzida. Não abrir ficheiros ou enfraquecer permissões para facilitar a apresentação.
-- **Higgsfield Website:** aproveitar composição e direção visual, não a estrutura de loja, imagens geradas, efeitos de campanha ou reconstrução em HTML estático.
+- **Emil / Design Engineering:** resposta imediata, estabilidade visual e movimento discreto.
+- **Design UI/UX Apps:** hierarquia, informação progressiva e coerência visual.
+- **Motion Design:** durações coerentes, sem impor movimento ambiente ou camadas decorativas.
+- **Engenharia Web Segura:** preservar permissões e ficheiros privados; hipóteses não são falhas confirmadas.
+- **Higgsfield Website:** apenas composição; não reconstruir o sistema como loja ou site promocional.
 
-Quando uma skill contradizer o projeto, prevalecem as suas regras: modo claro, azul #2B4F84, cantos base de 0,5 rem, cores semânticas em HSL e conteúdos em pt-PT. Não trocar a tecnologia nem instalar bibliotecas apenas para reproduzir um efeito.
+Prevalecem as regras do projeto: modo claro, azul #2B4F84, cantos base de 0,5 rem, cores semânticas em HSL e pt-PT. Não trocar tecnologia ou instalar bibliotecas por um efeito.
 
 ## Base confirmada e limites
 A leitura confirmou dez cartões operacionais no Dashboard, com destinos próprios, superfícies azuis dominantes e contadores de 700 ms. Existem secções de ação, financeiro, evolução, conversão, clientes, gargalos, equipa e histórico, além de estilos partilhados de interação e redução de movimento.
