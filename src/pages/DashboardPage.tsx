@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardList, Building2, Package, Clock, Truck, DollarSign, AlertCircle, CheckSquare, FileText, BarChart2, ArrowRight, AlertTriangle, Play } from 'lucide-react';
 import { safeFormat } from '@/utils/safeDateFormat';
 import { useManagementFallbacks } from '@/hooks/useManagementFallbacks';
@@ -18,72 +18,29 @@ import { useBusinessHealth, useRevenueTrend, useOperationalMetrics, useServiceBo
   useDashboardAlerts, useBottleneckDetail, useTechnicianQuality } from '@/hooks/useDashboardMetrics';
 import { RevenueChart } from '@/components/dashboard/RevenueChart';
 
-// ─── useCountUp: anima um número de 0 até target ─────────────────────────────
-function useCountUp(target: number | undefined, duration = 700): number {
-  const [val, setVal] = useState(0);
-  const raf = useRef<number>(0);
-
-  useEffect(() => {
-    if (target === undefined || target === null) return;
-    const start = performance.now();
-    const from = 0;
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
-      setVal(Math.round(from + (target - from) * eased));
-      if (progress < 1) raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf.current);
-  }, [target, duration]);
-
-  return val;
-}
-
-// ─── Componente de card de status animado ────────────────────────────────────
-function StatusCard({
-  label, icon: Icon, count, route, loading, delay,
-}: {
-  label: string;
-  icon: React.ElementType;
-  count: number;
-  route: string;
-  loading: boolean;
-  delay: number;
+// Navigation stays available while counts load; values never animate through false totals.
+function StatusCard({ label, icon: Icon, count, route, loading }: {
+  label: string; icon: React.ElementType; count: number; route: string; loading: boolean;
 }) {
-  const navigate = useNavigate();
-  const animated = useCountUp(loading ? 0 : count);
-  const isLit = count > 0;
-
   return (
-    <Card
-      className={cn(
-        'cursor-pointer transition-all duration-200 card-interactive',
-        isLit
-          ? 'bg-[hsl(207,74%,63%)] border-[hsl(207,65%,53%)] shadow-md ring-1 ring-[hsl(207,80%,73%)]/30'
-          : 'bg-[hsl(207,55%,42%)] border-[hsl(207,50%,35%)]',
-      )}
-      style={{ animationDelay: `${delay}ms` }}
-      onClick={() => navigate(route)}
-    >
-      <CardContent className="p-4 h-[112px] flex flex-col justify-between">
-        <div className="flex items-start justify-between">
-          <Icon className="h-5 w-5 text-white/90" />
-          <span className="text-3xl font-bold text-white tabular-nums">
-            {loading ? '·' : animated}
-          </span>
-        </div>
-        <p className="text-sm font-medium text-white/90">{label}</p>
-      </CardContent>
-    </Card>
+    <Link to={route} aria-label={label} className="dashboard-status-card" aria-busy={loading}>
+      <div className="flex items-start justify-between gap-3">
+        <span className="dashboard-status-icon"><Icon className="h-5 w-5" aria-hidden="true" /></span>
+        {loading ? <Skeleton className="h-8 w-12" /> :
+          <span className={cn('text-3xl font-semibold tracking-tight tabular-nums', count > 0 ? 'text-primary' : 'text-muted-foreground')}>{count}</span>}
+      </div>
+      <div className="flex items-end justify-between gap-2">
+        <span className="text-sm font-medium leading-snug">{label}</span>
+        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </div>
+    </Link>
   );
 }
 
 function Insight({ label, value, detail }: { label: string; value: string; detail?: string }) {
-  return <div className="min-w-0 border-l-2 border-border pl-4 py-2">
+  return <div className="min-w-0 rounded-lg bg-muted/40 p-4">
     <p className="text-xs text-muted-foreground">{label}</p>
-    <p className="mt-1 text-2xl font-semibold tabular-nums break-words">{value}</p>
+    <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums break-words">{value}</p>
     {detail && <p className="mt-1 text-xs text-muted-foreground">{detail}</p>}
   </div>;
 }
@@ -120,6 +77,32 @@ const DASHBOARD_CARDS = [
   { key: 'finalizado' as const,     label: 'Finalizados',        icon: CheckSquare,   route: '/geral?status=finalizado' },
   { key: 'orcamentos' as const,     label: 'Orçamentos',         icon: FileText,      route: '/orcamentos' },
 ];
+
+const DASHBOARD_GROUPS = [
+  { title: 'Intervenções', keys: ['por_fazer', 'em_execucao'] },
+  { title: 'Oficina e peças', keys: ['na_oficina', 'para_pedir_peca', 'em_espera_de_peca', 'concluidos'] },
+  { title: 'Comercial e encerramento', keys: ['a_precificar', 'em_debito', 'orcamentos', 'finalizado'] },
+];
+
+export function DashboardOperationalOverview({ stats, loading }: { stats: DashboardStats; loading: boolean }) {
+  return <section aria-label="Estado dos serviços" className="space-y-4">
+    <div className="flex items-center gap-2">
+      <BarChart2 className="h-4 w-4 text-primary" aria-hidden="true" />
+      <h2 className="text-base font-semibold">Estado dos serviços</h2>
+    </div>
+    <div className="dashboard-operation-groups" data-tour="dashboard-cards">
+      {DASHBOARD_GROUPS.map(group => <section key={group.title} aria-label={group.title} className="min-w-0 space-y-3">
+        <h3 className="text-xs font-medium text-muted-foreground">{group.title}</h3>
+        <div className="grid grid-cols-2 gap-3">
+          {group.keys.map(key => {
+            const card = DASHBOARD_CARDS.find(item => item.key === key)!;
+            return <StatusCard key={card.key} label={card.label} icon={card.icon} route={card.route} count={stats[card.key]} loading={loading} />;
+          })}
+        </div>
+      </section>)}
+    </div>
+  </section>;
+}
 
 // ─── Página principal ─────────────────────────────────────────────────────────
 export default function DashboardPage() {
@@ -211,7 +194,7 @@ export default function DashboardPage() {
     n.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
   return (
-    <div className="p-4 sm:p-6 space-y-6">
+    <div className="dashboard-page mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8 space-y-7">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
@@ -223,33 +206,10 @@ export default function DashboardPage() {
 
       </div>
 
-      {/* ── ESTADO DE TODOS OS SERVIÇOS ──────────────────────────────────────── */}
-      {/* Os 10 cards permanecem exactamente como estão — não alterar */}
-      <section aria-label="Estado dos serviços">
-        <div className="flex items-center gap-2 mb-3">
-          <BarChart2 className="h-4 w-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold">Estado dos serviços</h2>
-        </div>
-        <div
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 stagger-grid"
-          data-tour="dashboard-cards"
-        >
-          {DASHBOARD_CARDS.map((card, i) => (
-            <StatusCard
-              key={card.key}
-              label={card.label}
-              icon={card.icon}
-              count={safeStats[card.key as keyof DashboardStats]}
-              route={card.route}
-              loading={loading}
-              delay={i * 40}
-            />
-          ))}
-        </div>
-      </section>
+      <DashboardOperationalOverview stats={safeStats} loading={loading} />
 
-      {isDono && <>
-        <section aria-label="Centro de Ação" className="space-y-3">
+      {isDono && <div className="dashboard-management-grid">
+        <section aria-label="Centro de Ação" className="dashboard-management-panel space-y-3">
           <h2 className="text-sm font-semibold flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-muted-foreground" />Centro de Ação</h2>
           {alertsLoading || (alertsError && fallback.actions.isLoading) ? <Skeleton className="h-24 w-full" /> : alertsError && fallback.actions.isError ?
             <p className="text-sm text-muted-foreground">Não foi possível consultar os casos de acompanhamento.</p> : actionCases.length === 0 ?
@@ -267,7 +227,7 @@ export default function DashboardPage() {
             </div>}
         </section>
 
-        <section aria-label="Resumo financeiro" className="space-y-4">
+        <section aria-label="Resumo financeiro" className="dashboard-management-panel space-y-4">
           <h2 className="text-sm font-semibold">Resumo financeiro <span className="font-normal text-xs text-muted-foreground">· últimos {financialSummary?.days ?? 30} dias</span></h2>
           {fallback.financial.isLoading && !financialSummary ? <Skeleton className="h-24 w-full" /> :
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -277,7 +237,7 @@ export default function DashboardPage() {
             </div>}
         </section>
 
-        <section aria-label="Atividade e evolução" className="space-y-4">
+        <section aria-label="Atividade e evolução" className="dashboard-management-panel space-y-4">
           <h2 className="text-sm font-semibold">Atividade e evolução</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Insight label="Ticket médio" value={(financialSummary?.ticket_medio ?? health?.avg_ticket) != null ? fmt(financialSummary?.ticket_medio ?? health?.avg_ticket ?? 0) : '—'} detail="Valor médio por serviço com preço definido" />
@@ -286,7 +246,7 @@ export default function DashboardPage() {
           <RevenueChart data={revenueTrend} loading={trendLoading} />
         </section>
 
-        <section aria-label="Orçamentos e conversão" className="space-y-4">
+        <section aria-label="Orçamentos e conversão" className="dashboard-management-panel space-y-4">
           <h2 className="text-sm font-semibold">Orçamentos e conversão <span className="font-normal text-xs text-muted-foreground">· últimos 30 dias</span></h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Insight label="Taxa de aceitação" value={(budgetDetail?.taxa_aceitacao ?? health?.budget_conversion_rate) != null ? `${budgetDetail?.taxa_aceitacao ?? health?.budget_conversion_rate}%` : '—'} />
@@ -297,7 +257,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {clientRec && <section aria-label="Clientes e recorrência" className="space-y-4">
+        {clientRec && <section aria-label="Clientes e recorrência" className="dashboard-management-panel space-y-4">
           <h2 className="text-sm font-semibold">Clientes e recorrência</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <Insight label="Novos este mês" value={String(clientRec.novos_mes)} />
@@ -308,7 +268,7 @@ export default function DashboardPage() {
           <Insight label="Receita média por cliente" value={clientRec.receita_media_por_cliente != null ? fmt(clientRec.receita_media_por_cliente) : '—'} detail="Histórico dos clientes com pagamento" />
         </section>}
 
-        <section aria-label="Gargalos operacionais" className="space-y-4">
+        <section aria-label="Gargalos operacionais" className="dashboard-management-panel space-y-4">
           <h2 className="text-sm font-semibold">Gargalos operacionais</h2>
           <Insight label="Intervalo médio até ao fecho" value={(bottleneckDetail?.tempo_medio_resolucao ?? operational?.avg_resolution_days) != null ? `${bottleneckDetail?.tempo_medio_resolucao ?? operational?.avg_resolution_days} dias` : '—'} detail="Estimativa entre criação e última atualização dos serviços terminados" />
           {delays.length > 0 && <div className="divide-y border-y border-border">
@@ -320,7 +280,7 @@ export default function DashboardPage() {
           </div>}
         </section>
 
-        <section aria-label="Visão geral da equipa" className="space-y-4">
+        <section aria-label="Visão geral da equipa" className="dashboard-management-panel space-y-4">
           <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold">Visão geral da equipa <span className="font-normal text-xs text-muted-foreground">· últimos 30 dias</span></h2>
             <Button variant="ghost" size="sm" onClick={() => navigate('/performance')}>Performance<ArrowRight className="ml-2 h-4 w-4" /></Button>
           </div>
@@ -329,7 +289,7 @@ export default function DashboardPage() {
             <Insight label="Descrição da avaria preenchida" value={teamQuality.descriptionPct != null ? `${teamQuality.descriptionPct.toFixed(1)}%` : '—'} />
           </div>
         </section>
-      </>}
+      </div>}
 
       {selectedBudgetId && budgetLoading && <p role="status" className="text-sm text-muted-foreground">A carregar orçamento…</p>}
       {selectedBudgetId && budgetError && <p role="alert" className="text-sm text-destructive">Não foi possível abrir o orçamento.</p>}
@@ -341,7 +301,7 @@ export default function DashboardPage() {
       }} />
 
       {/* ── HISTÓRICO DE ACTIVIDADE ─────────────────────────────────────────────── */}
-      <Card data-tour="activity-history">
+      <Card className="dashboard-history" data-tour="activity-history">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             <Clock className="h-4 w-4 text-muted-foreground" />
@@ -354,7 +314,7 @@ export default function DashboardPage() {
               Nenhuma actividade recente
             </p>
           ) : (
-            <div className="space-y-1 stagger-children">
+            <div className="space-y-1">
               {activityLogs.map((log) => {
                 return (
                   <div

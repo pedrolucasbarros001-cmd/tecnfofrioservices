@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Fase 1: levantamento transversal por código e reorganização visual do Dashboard sem mudar métricas ou permissões.
+- [ ] Validar Dashboard com o utilizador antes das fases 2–5; verificação autenticada bloqueada pela sessão externa.
+- [ ] Fases 2–5: navegação/fichas, aparelhos/criação, comercial/técnicos e consistência final — aguardam validação da fase anterior conforme o plano aprovado.
+
 - [x] Orçamentos de seguro identificados na listagem e ligados na ficha da assistência; escolha reposta no fluxo de visita. TF-01776 finalizado associa ORC-01755/ORC-01754; testes de seleção, listagem e impressão passam. Verificação visual autenticada indisponível no Supabase externo.
 
 - [x] Transferir integralmente artigos, IVA, descontos e mão de obra ao converter orçamentos; assistências antigas legíveis na edição, impressão e fluxo técnico; 50 testes passam, confirmação com sessão real pendente.
