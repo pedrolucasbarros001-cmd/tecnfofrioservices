@@ -16,15 +16,23 @@ interface RevenueChartProps {
   loading?: boolean;
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
+const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+export const RevenueTooltip = ({ active, payload }: {
+  active?: boolean;
+  payload?: Array<{ payload?: RevenueTrendItem }>;
+}) => {
+  const item = payload?.[0]?.payload;
+  if (active && item) {
+    const [year, month] = item.month_date.slice(0, 7).split('-');
+    const monthLabel = MONTHS[Number(month) - 1];
     return (
-      <div className="rounded-lg border bg-popover px-3 py-2 text-sm shadow-md">
-        <p className="font-semibold mb-1">{label}</p>
+      <div role="tooltip" className="rounded-lg border bg-popover px-3 py-2 text-sm shadow-md">
+        <p className="font-semibold mb-1">{monthLabel ? `${monthLabel} de ${year}` : item.month}</p>
         <p className="text-muted-foreground">
-          Receita:{' '}
-          <span className="font-medium text-foreground">
-            {Number(payload[0].value).toLocaleString('pt-PT', {
+          Receita do mês:{' '}
+          <span className="font-medium text-foreground tabular-nums">
+            {Number(item.revenue).toLocaleString('pt-PT', {
               style: 'currency',
               currency: 'EUR',
             })}
@@ -68,7 +76,7 @@ export function RevenueChart({ data, loading }: RevenueChartProps) {
                 }
                 width={48}
               />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
+              <Tooltip content={<RevenueTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
               <Bar
                 dataKey="revenue"
                 radius={[4, 4, 0, 0]}

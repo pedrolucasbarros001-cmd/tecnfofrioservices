@@ -93,7 +93,7 @@ export function DashboardOperationalOverview({ stats, loading }: { stats: Dashbo
     <div className="dashboard-operation-groups" data-tour="dashboard-cards">
       {DASHBOARD_GROUPS.map(group => <section key={group.title} aria-label={group.title} className="min-w-0 space-y-3">
         <h3 className="text-xs font-medium text-muted-foreground">{group.title}</h3>
-        <div className="grid grid-cols-2 gap-3">
+        <div className={cn('grid gap-3', group.title === 'Intervenções' ? 'grid-cols-1' : 'grid-cols-2')}>
           {group.keys.map(key => {
             const card = DASHBOARD_CARDS.find(item => item.key === key)!;
             return <StatusCard key={card.key} label={card.label} icon={card.icon} route={card.route} count={stats[card.key]} loading={loading} />;

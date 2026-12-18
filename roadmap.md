@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Ajustar Intervenções para cartões verticais e detalhe ao passar o rato com mês/ano e receita exclusiva desse mês; sem alterar os cálculos existentes.
+
 - [x] Fase 1: levantamento transversal por código e reorganização visual do Dashboard sem mudar métricas ou permissões.
 - [ ] Validar Dashboard com o utilizador antes das fases 2–5; verificação autenticada bloqueada pela sessão externa.
 - [ ] Fases 2–5: navegação/fichas, aparelhos/criação, comercial/técnicos e consistência final — aguardam validação da fase anterior conforme o plano aprovado.
